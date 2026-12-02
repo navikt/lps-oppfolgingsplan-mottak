@@ -3,40 +3,12 @@ import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
 group = "no.nav.syfo"
 version = "1.0"
 
-val ktorVersion = "3.6.1"
-val prometheusVersion = "0.16.0"
-val micrometerVersion = "1.18.0"
-val slf4jVersion = "2.0.20"
-val logbackVersion = "1.6.8"
-val javaxVersion = "2.1.1"
-val logstashEncoderVersion = "9.0"
-val jacksonVersion = "2.23.0"
-val jacksonDatabindVersion = "2.13.2.2"
-val jackson3Version = "3.3.0"
-val javaJwtVersion = "4.6.2"
-val nimbusVersion = "10.10"
-val kotestVersion = "6.2.7"
-val kotestExtensionsVersion = "2.0.0"
-val kotlinVersion = "2.4.21"
-val mockkVersion = "1.14.12"
-val postgresVersion = "42.7.15"
-val hikariVersion = "7.1.0"
-val flywayVersion = "13.13.0"
-val gsonVersion = "2.15.0"
-val guavaVersion = "33.8.0-jre"
-val kafkaVersion = "4.4.0"
-val avroVersion = "1.12.2"
-val confluentVersion = "8.1.1"
-val syfotjenesterVersion = "1.2020.07.02-07.44-62078cd74f7e"
-val kotestTestContainersExtensionVersion = "2.0.2"
-val testcontainersVersion = "1.21.4"
-
 plugins {
-    kotlin("jvm") version "2.4.21"
-    id("org.jetbrains.kotlin.plugin.allopen") version "2.4.21"
-    id("com.diffplug.spotless") version "8.12.0"
-    id("com.gradleup.shadow") version "9.6.1"
-    id("org.jlleitschuh.gradle.ktlint") version "14.2.0"
+    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.allopen)
+    alias(libs.plugins.spotless)
+    alias(libs.plugins.shadow)
+    alias(libs.plugins.ktlint)
 }
 
 allOpen {
@@ -51,88 +23,88 @@ repositories {
 
 dependencies {
     // Ktor server
-    implementation("io.ktor:ktor-server-netty:$ktorVersion")
-    implementation("io.ktor:ktor-server-core:$ktorVersion")
-    implementation("io.ktor:ktor-server-content-negotiation:$ktorVersion")
-    implementation("io.ktor:ktor-client-core:$ktorVersion")
-    implementation("io.ktor:ktor-client-cio:$ktorVersion")
-    implementation("io.ktor:ktor-client-logging:$ktorVersion")
-    implementation("io.ktor:ktor-client-content-negotiation:$ktorVersion")
-    implementation("io.ktor:ktor-serialization-jackson:$ktorVersion")
-    implementation("io.ktor:ktor-client-apache5-jvm:$ktorVersion")
+    implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.core)
+    implementation(libs.ktor.server.content.negotiation)
+    implementation(libs.ktor.client.core)
+    implementation(libs.ktor.client.cio)
+    implementation(libs.ktor.client.logging)
+    implementation(libs.ktor.client.content.negotiation)
+    implementation(libs.ktor.serialization.jackson)
+    implementation(libs.ktor.client.apache5.jvm)
 
     // Auth
-    implementation("io.ktor:ktor-server-auth:$ktorVersion")
-    implementation("io.ktor:ktor-server-auth-jwt:$ktorVersion")
-    implementation("com.auth0:java-jwt:$javaJwtVersion")
-    implementation("com.nimbusds:nimbus-jose-jwt:$nimbusVersion")
+    implementation(libs.ktor.server.auth)
+    implementation(libs.ktor.server.auth.jwt)
+    implementation(libs.java.jwt)
+    implementation(libs.nimbus.jose.jwt)
 
     // API
-    implementation("javax.ws.rs:javax.ws.rs-api:$javaxVersion")
-    implementation("io.ktor:ktor-server-swagger:$ktorVersion")
-    implementation("io.ktor:ktor-server-cors:$ktorVersion")
-    implementation("io.ktor:ktor-server-status-pages:$ktorVersion")
-    implementation("io.ktor:ktor-server-call-id:$ktorVersion")
+    implementation(libs.javax.ws.rs.api)
+    implementation(libs.ktor.server.swagger)
+    implementation(libs.ktor.server.cors)
+    implementation(libs.ktor.server.status.pages)
+    implementation(libs.ktor.server.call.id)
 
     // Database
-    implementation("org.postgresql:postgresql:$postgresVersion")
-    implementation("com.zaxxer:HikariCP:$hikariVersion")
-    implementation("org.flywaydb:flyway-core:$flywayVersion")
-    implementation("org.flywaydb:flyway-database-postgresql:$flywayVersion")
+    implementation(libs.postgresql)
+    implementation(libs.hikaricp)
+    implementation(libs.flyway.core)
+    implementation(libs.flyway.database.postgresql)
 
     // Logging
-    implementation("org.slf4j:slf4j-api:$slf4jVersion")
-    implementation("ch.qos.logback:logback-classic:$logbackVersion")
-    implementation("net.logstash.logback:logstash-logback-encoder:$logstashEncoderVersion")
+    implementation(libs.slf4j.api)
+    implementation(libs.logback.classic)
+    implementation(libs.logstash.logback.encoder)
 
     // Metrics and Prometheus
-    implementation("io.ktor:ktor-server-metrics-micrometer:$ktorVersion")
-    implementation("io.micrometer:micrometer-registry-prometheus:$micrometerVersion")
-    implementation("io.prometheus:simpleclient_common:$prometheusVersion")
-    implementation("io.prometheus:simpleclient_hotspot:$prometheusVersion")
-    implementation("io.prometheus:simpleclient_pushgateway:$prometheusVersion")
+    implementation(libs.ktor.server.metrics.micrometer)
+    implementation(libs.micrometer.registry.prometheus)
+    implementation(libs.prometheus.simpleclient.common)
+    implementation(libs.prometheus.simpleclient.hotspot)
+    implementation(libs.prometheus.simpleclient.pushgateway)
 
     // JSON/XML parsing
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:$jacksonVersion")
-    implementation("com.google.code.gson:gson:$gsonVersion")
-    implementation("com.fasterxml.jackson.module:jackson-module-kotlin:$jacksonVersion")
+    implementation(libs.jackson.datatype.jsr310)
+    implementation(libs.gson)
+    implementation(libs.jackson.module.kotlin)
 
     // Kafka
-    implementation("org.apache.kafka:kafka-clients:$kafkaVersion")
-    implementation("org.apache.kafka:kafka_2.13:$kafkaVersion") {
+    implementation(libs.kafka.clients)
+    implementation(libs.kafka.scala) {
         exclude(group = "log4j")
     }
-    implementation("org.apache.avro:avro:$avroVersion")
-    implementation("io.confluent:kafka-avro-serializer:$confluentVersion") {
+    implementation(libs.avro)
+    implementation(libs.kafka.avro.serializer) {
         exclude(group = "log4j", module = "log4j")
     }
-    implementation("no.nav.syfotjenester:oppfolgingsplanlps:$syfotjenesterVersion")
+    implementation(libs.oppfolgingsplanlps)
 
     // Testing
     testImplementation(kotlin("test"))
-    testImplementation("io.ktor:ktor-server-test-host:$ktorVersion")
-    testImplementation("io.ktor:ktor-client-mock:$ktorVersion")
-    testImplementation("org.jetbrains.kotlin:kotlin-test:$kotlinVersion")
-    testImplementation("io.kotest:kotest-runner-junit5-jvm:$kotestVersion")
-    testImplementation("io.kotest:kotest-assertions-core:$kotestVersion")
-    testImplementation("io.kotest:kotest-property:$kotestVersion")
-    testImplementation("io.kotest.extensions:kotest-assertions-ktor:$kotestExtensionsVersion")
-    testImplementation("io.mockk:mockk:$mockkVersion")
-    testImplementation("io.kotest.extensions:kotest-extensions-testcontainers:$kotestTestContainersExtensionVersion")
-    testImplementation("org.testcontainers:testcontainers:$testcontainersVersion")
-    testImplementation("org.testcontainers:postgresql:$testcontainersVersion")
+    testImplementation(libs.ktor.server.test.host)
+    testImplementation(libs.ktor.client.mock)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.kotest.runner.junit5.jvm)
+    testImplementation(libs.kotest.assertions.core)
+    testImplementation(libs.kotest.property)
+    testImplementation(libs.kotest.assertions.ktor)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotest.extensions.testcontainers)
+    testImplementation(libs.testcontainers.core)
+    testImplementation(libs.testcontainers.postgresql)
 
     constraints {
         // Guava comes transitively from jwks-rsa and kafka-schema-registry-client
-        implementation("com.google.guava:guava:$guavaVersion") {
+        implementation(libs.guava) {
             because("CVE-2026-102554")
         }
         // Jackson 3 comes transitively from logstash-logback-encoder
-        lockConstraintToVersion(logstashEncoderVersion, "9.0") {
-            implementation("tools.jackson.core:jackson-core:$jackson3Version") {
+        lockConstraintToVersion(libs.versions.logstash.get(), "9.0") {
+            implementation(libs.jackson3.core) {
                 because("CVE-2026-29062 (GHSA-6v53-7c9g-w56r)")
             }
-            implementation("tools.jackson.core:jackson-databind:$jackson3Version") {
+            implementation(libs.jackson3.databind) {
                 because("CVE-2026-54512 (GHSA-j3rv-43j4-c7qm)")
             }
         }
