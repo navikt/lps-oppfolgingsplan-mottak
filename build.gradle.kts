@@ -76,6 +76,8 @@ dependencies {
     }
     implementation(libs.avro)
     implementation(libs.kafka.avro.serializer) {
+        // Use the declared Apache client. Confluent's 8.x client pulls the obsolete org.lz4 artifact.
+        exclude(group = "org.apache.kafka", module = "kafka-clients")
         exclude(group = "log4j", module = "log4j")
     }
     implementation(libs.oppfolgingsplanlps)
@@ -95,6 +97,12 @@ dependencies {
     testImplementation(libs.testcontainers.postgresql)
 
     constraints {
+        implementation(libs.lz4.java) {
+            because("GHSA-mcr4-qmvw-px4g, GHSA-gm45-99xc-r7wv, GHSA-343h-94h5-c4wr, GHSA-48mj-8f7c-7qfm")
+        }
+        implementation(libs.snappy.java) {
+            because("GHSA-gwq9-9ffj-mvrv, GHSA-q233-g92q-qxp6, GHSA-xqrx-qh46-34m7")
+        }
         // Guava comes transitively from jwks-rsa and kafka-schema-registry-client
         implementation(libs.guava) {
             because("CVE-2026-102554")
