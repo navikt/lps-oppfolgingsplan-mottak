@@ -39,6 +39,11 @@ class FollowUpPlanValidator(
                 "needsHelpFromNavDescription is obligatory if needsHelpFromNav is true",
             )
         }
+        if (followUpPlanDTO.needsHelpFromNav == false && followUpPlanDTO.needsHelpFromNavDescription != null) {
+            throw FollowUpPlanDTOValidationException(
+                "needsHelpFromNavDescription must be null if needsHelpFromNav is false",
+            )
+        }
         if (!followUpPlanDTO.employeeHasContributedToPlan &&
             followUpPlanDTO.employeeHasNotContributedToPlanDescription.isNullOrBlank()
         ) {
