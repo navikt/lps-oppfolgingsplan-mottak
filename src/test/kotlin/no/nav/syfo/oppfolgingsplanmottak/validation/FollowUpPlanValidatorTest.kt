@@ -1,7 +1,10 @@
 package no.nav.syfo.oppfolgingsplanmottak.validation
 
+import com.fasterxml.jackson.databind.node.ObjectNode
+import com.fasterxml.jackson.module.kotlin.readValue
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.DescribeSpec
+import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.mockk
 import no.nav.syfo.application.exception.FollowUpPlanDTOValidationException
@@ -20,6 +23,7 @@ import no.nav.syfo.client.pdl.PdlClient
 import no.nav.syfo.oppfolgingsplanmottak.domain.FollowUpPlanDTO
 import no.nav.syfo.sykmelding.domain.Sykmeldingsperiode
 import no.nav.syfo.sykmelding.service.SendtSykmeldingService
+import no.nav.syfo.util.configuredJacksonMapper
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.util.UUID
@@ -50,6 +54,42 @@ class FollowUpPlanValidatorTest :
                 it("should throw exception if needsHelpFromNav is true and needsHelpFromNavDescription is null") {
                     val followUpPlanDTO = createFollowUpPlanDTO(needsHelpFromNav = true, needsHelpFromNavDescription = null)
                     shouldThrow<FollowUpPlanDTOValidationException> {
+                        validator.validateFollowUpPlanDTO(followUpPlanDTO, HOVEDENHET_ORGNUMBER)
+                    }
+                }
+
+                val nonNullDescriptions = mapOf("empty" to "", "whitespace-only" to " ", "nonblank" to "Example description")
+                nonNullDescriptions.forEach { (scenario, description) ->
+                    it("should reject a $scenario description when needsHelpFromNav is false") {
+                        val followUpPlanDTO =
+                            createFollowUpPlanDTO(needsHelpFromNav = false, needsHelpFromNavDescription = description)
+
+                        val error =
+                            shouldThrow<FollowUpPlanDTOValidationException> {
+                                validator.validateFollowUpPlanDTO(followUpPlanDTO, HOVEDENHET_ORGNUMBER)
+                            }
+                        error.message shouldBe "needsHelpFromNavDescription must be null if needsHelpFromNav is false"
+                    }
+                }
+
+                val payloadScenarios =
+                    buildMap<String, ObjectNode.() -> Unit> {
+                        put("omitted") { remove("needsHelpFromNav") }
+                        put("null") { putNull("needsHelpFromNav") }
+                    }
+                payloadScenarios.forEach { (scenario, configurePayload) ->
+                    it("should accept an otherwise valid plan when needsHelpFromNav is $scenario") {
+                        val mapper = configuredJacksonMapper()
+                        val payload = mapper.valueToTree<ObjectNode>(createFollowUpPlanDTO()).apply(configurePayload)
+                        val followUpPlanDTO = mapper.readValue<FollowUpPlanDTO>(payload.toString())
+                        coEvery {
+                            arbeidsforholdOversiktClient.getArbeidsforhold(any())
+                        } returns createAaregArbeidsforhold(HOVEDENHET_ORGNUMBER, UNDERENHET_ORGNUMBER)
+                        coEvery {
+                            sykmeldingService.getActiveSendtSykmeldingsperioder(any())
+                        } returns createValidSykmeldingsperioder()
+                        coEvery { pdlClient.getPersonInfo(any()) } returns mockk()
+
                         validator.validateFollowUpPlanDTO(followUpPlanDTO, HOVEDENHET_ORGNUMBER)
                     }
                 }
